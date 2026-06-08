@@ -2,28 +2,35 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MatakuliahMagister;
 use App\Models\MatakuliahSarjana;
 use Illuminate\Http\Request;
 
 class MatakuliahMasterController extends Controller
 {
-    // 1. Menampilkan Halaman Utama Master MK + Fitur Filter Searching
     public function index(Request $request)
     {
         $keyword = $request->input('search');
-        $master_matakuliah = MatakuliahSarjana::query()
-            ->when($keyword, function ($query, $keyword) {
-                return $query->where('kode_matakuliah', 'LIKE', "%{$keyword}%")
-                    ->orWhere('nama_matakuliah', 'LIKE', "%{$keyword}%");
-            })
+        $prodi = $request->input('prodi', 's1');
+        if ($prodi === 's2') {
+            $query = MatakuliahMagister::query();
+            $nama_prodi = "Magister (S2)";
+        } else {
+            $query = MatakuliahSarjana::query();
+            $nama_prodi = "Sarjana (S1)";
+        }
+
+        $master_matakuliah = $query->when($keyword, function ($q, $keyword) {
+            return $q->where('kode_matakuliah', 'LIKE', "%{$keyword}%")
+                ->orWhere('nama_matakuliah', 'LIKE', "%{$keyword}%");
+        })
             ->orderBy('kode_matakuliah', 'asc')
             ->paginate(15)
             ->withQueryString();
-
-        return view('backend.content.matakuliahs1', compact('master_matakuliah'));
+        return view('backend.content.matakuliahs1',
+            compact('master_matakuliah', 'prodi', 'nama_prodi'));
     }
 
-    // 2. Memproses Simpan Data Baru
     public function store(Request $request)
     {
         $request->validate([
@@ -44,7 +51,6 @@ class MatakuliahMasterController extends Controller
             ->with('success', 'Master mata kuliah baru berhasil ditambahkan!');
     }
 
-    // 3. Memproses Perubahan Data (Update via Modal)
     public function update(Request $request, $id)
     {
         $master = MatakuliahSarjana::findOrFail($id);
@@ -65,7 +71,6 @@ class MatakuliahMasterController extends Controller
             ->with('success', 'Master mata kuliah berhasil diperbarui!');
     }
 
-    // 4. Memproses Hapus Data
     public function destroy($id)
     {
         $master = MatakuliahSarjana::findOrFail($id);

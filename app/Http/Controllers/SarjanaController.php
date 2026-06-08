@@ -6,6 +6,7 @@ use App\Models\Sarjana;
 use App\Models\Transkrip;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class SarjanaController extends Controller
 {
@@ -126,5 +127,15 @@ class SarjanaController extends Controller
         ))->setPaper([0, 0, 612, 936], 'portrait');
 
         return $pdf->stream('Transkrip_' . $sarjana->nim . '.pdf');
+    }
+
+    public function cetakSurat($id)
+    {
+        $sarjana = Sarjana::findOrFail($id);
+        $tanggal_sekarang = Carbon::now()->translatedFormat('d F Y');
+        $pdf = Pdf::loadView('backend.content.pdf_surats1', compact('sarjana', 'tanggal_sekarang'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Surat_Pernyataan_' . $sarjana->nim . '.pdf');
     }
 }

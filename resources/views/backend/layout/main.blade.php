@@ -59,21 +59,20 @@
             Interface
         </div>
 
-        <!-- Menu Prodi S1 -->
-        <li class="nav-item {{ request()->routeIs('sarjana.*') || request()->routeIs('matakuliah-master.*') ? 'active' : '' }}">
+        <li class="nav-item {{ request()->routeIs('sarjana.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's1') ? 'active' : '' }}">
 
-            <a class="nav-link {{ request()->routeIs('sarjana.*') || request()->routeIs('matakuliah-master.*') ? '' : 'collapsed' }}"
+            <a class="nav-link {{ request()->routeIs('sarjana.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's1') ? '' : 'collapsed' }}"
                href="#"
                data-toggle="collapse"
                data-target="#collapseProdiS1"
-               aria-expanded="{{ request()->routeIs('sarjana.*') || request()->routeIs('matakuliah-master.*') ? 'true' : 'false' }}"
+               aria-expanded="{{ request()->routeIs('sarjana.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's1') ? 'true' : 'false' }}"
                aria-controls="collapseProdiS1">
                 <i class="fas fa-fw fa-graduation-cap"></i>
-                <span class="font-weight-bold">Prodi S1</span>
+                <span class="font-weight-bold">Prodi Sarjana</span>
             </a>
 
             <div id="collapseProdiS1"
-                 class="collapse {{ request()->routeIs('sarjana.*') || request()->routeIs('matakuliah-master.*') ? 'show' : '' }}"
+                 class="collapse {{ request()->routeIs('sarjana.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's1') ? 'show' : '' }}"
                  aria-labelledby="headingTwo"
                  data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
@@ -83,21 +82,29 @@
                         <i class="fas fa-users fa-sm fa-fw mr-2 text-gray-400"></i> Data Mahasiswa
                     </a>
 
-                    <a class="collapse-item {{ request()->routeIs('matakuliah-master.*') ? 'active' : '' }}" href="{{ route('matakuliah-master.index') }}">
+                    <a class="collapse-item {{ request()->routeIs('matakuliah-master.*') && request('prodi') == 's1' ? 'active' : '' }}" href="{{ route('matakuliah-master.index', ['prodi' => 's1']) }}">
                         <i class="fas fa-book fa-sm fa-fw mr-2 text-gray-400"></i> Data Mata Kuliah
                     </a>
                 </div>
             </div>
         </li>
 
-        <!-- Menu Prodi S2 -->
-        <li class="nav-item">
-            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseProdiS2"
-               aria-expanded="true" aria-controls="collapseProdiS2">
+        <li class="nav-item {{ request()->routeIs('magister.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's2') ? 'active' : '' }}">
+
+            <a class="nav-link {{ request()->routeIs('magister.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's2') ? '' : 'collapsed' }}"
+               href="#"
+               data-toggle="collapse"
+               data-target="#collapseProdiS2"
+               aria-expanded="{{ request()->routeIs('magister.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's2') ? 'true' : 'false' }}"
+               aria-controls="collapseProdiS2">
                 <i class="fas fa-fw fa-graduation-cap"></i>
-                <span class="font-weight-bold">Prodi S2</span>
+                <span class="font-weight-bold">Prodi Magister</span>
             </a>
-            <div id="collapseProdiS2" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+
+            <div id="collapseProdiS2"
+                 class="collapse {{ request()->routeIs('magister.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's2') ? 'show' : '' }}"
+                 aria-labelledby="headingTwo"
+                 data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Pengelolaan:</h6>
 
@@ -105,33 +112,40 @@
                         <i class="fas fa-users fa-sm fa-fw mr-2 text-gray-400"></i> Data Mahasiswa
                     </a>
 
-                    <a class="collapse-item {{ request()->routeIs('matakuliah-master.*') ? 'active' : '' }}" href="#">
+                    <a class="collapse-item {{ request()->routeIs('matakuliah-master.*') && request('prodi') == 's2' ? 'active' : '' }}" href="{{ route('matakuliah-master.index', ['prodi' => 's2']) }}">
                         <i class="fas fa-book fa-sm fa-fw mr-2 text-gray-400"></i> Data Mata Kuliah
                     </a>
-
                 </div>
             </div>
         </li>
 
         <!-- Menu Prodi S3 -->
-        <li class="nav-item">
-            <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseProdiS3"
-               aria-expanded="true" aria-controls="collapseProdiS1">
+        <li class="nav-item {{ request()->routeIs('doktor.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's3') ? 'active' : '' }}">
+
+            <a class="nav-link {{ request()->routeIs('doktor.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's3') ? '' : 'collapsed' }}"
+               href="#"
+               data-toggle="collapse"
+               data-target="#collapseProdiS3"
+               aria-expanded="{{ request()->routeIs('doktor.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's3') ? 'true' : 'false' }}"
+               aria-controls="collapseProdiS3">
                 <i class="fas fa-fw fa-graduation-cap"></i>
-                <span class="font-weight-bold">Prodi S3</span>
+                <span class="font-weight-bold">Prodi Doktor</span>
             </a>
-            <div id="collapseProdiS3" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+
+            <div id="collapseProdiS3"
+                 class="collapse {{ request()->routeIs('doktor.*') || (request()->routeIs('matakuliah-master.*') && request('prodi') == 's3') ? 'show' : '' }}"
+                 aria-labelledby="headingTwo"
+                 data-parent="#accordionSidebar">
                 <div class="bg-white py-2 collapse-inner rounded">
                     <h6 class="collapse-header">Pengelolaan:</h6>
 
-                    <a class="collapse-item {{ request()->routeIs('sarjana.*') ? 'active' : '' }}" href="#">
+                    <a class="collapse-item {{ request()->routeIs('doktor.*') ? 'active' : '' }}" href="{{ route('doktor.index') }}">
                         <i class="fas fa-users fa-sm fa-fw mr-2 text-gray-400"></i> Data Mahasiswa
                     </a>
 
-                    <a class="collapse-item {{ request()->routeIs('matakuliah-master.*') ? 'active' : '' }}" href="#">
+                    <a class="collapse-item {{ request()->routeIs('matakuliah-master.*') && request('prodi') == 's3' ? 'active' : '' }}" href="{{ route('matakuliah-master.index', ['prodi' => 's3']) }}">
                         <i class="fas fa-book fa-sm fa-fw mr-2 text-gray-400"></i> Data Mata Kuliah
                     </a>
-
                 </div>
             </div>
         </li>

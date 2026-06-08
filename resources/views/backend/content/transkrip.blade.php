@@ -36,6 +36,11 @@
                         </div>
                     </form>
 
+                    <!-- TOMBOL GENERATE BARU -->
+                    <button type="button" class="btn btn-success btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalGenerateMK">
+                        <i class="fas fa-sync fa-sm"></i> Generate
+                    </button>
+
                     <button type="button" class="btn btn-light btn-sm font-weight-bold text-primary shadow-sm" data-toggle="modal" data-target="#modalTambahMK">
                         <i class="fas fa-plus fa-sm"></i> Tambah Matakuliah
                     </button>
@@ -108,6 +113,7 @@
         </div>
     </div>
 
+    <!-- MODAL 1: TAMBAH MATAKULIAH (LAMA) -->
     <div class="modal fade text-dark" id="modalTambahMK" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modalTambahMKTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -164,6 +170,60 @@
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-primary font-weight-bold">Simpan Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: GENERATE MASSAL MATAKULIAH (BARU) -->
+    <div class="modal fade text-dark" id="modalGenerateMK" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modalGenerateMKTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title font-weight-bold" id="modalGenerateMKTitle"><i class="fas fa-sync shadow-sm"></i> Generate Massal Matakuliah</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <!-- Arahkan route ini ke fungsi simpan massal di controller Anda -->
+                <form action="{{ route('sarjana.transkrip.store-batch', $sarjana->id) }}" method="POST">
+                    @csrf
+                    <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+                        <p class="text-muted small font-italic">* Centang matakuliah yang ingin dimasukkan, lalu ketik nilai hurufnya (A / A- / B+ / dst) di kolom kanan.</p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered table-striped align-middle" width="100%">
+                                <thead class="thead-dark text-center">
+                                <tr>
+                                    <th width="8%">PILIH</th>
+                                    <th width="20%">KODE MK</th>
+                                    <th>NAMA MATAKULIAH</th>
+                                    <th width="10%">SKS</th>
+                                    <th width="20%">INPUT NILAI</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($master_matakuliah as $master)
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" name="matakuliah[{{ $master->id }}][selected]" value="1" style="transform: scale(1.2); cursor:pointer;">
+                                        </td>
+                                        <td class="text-center align-middle font-weight-bold">{{ $master->kode_matakuliah }}</td>
+                                        <td class="align-middle small font-weight-bold">{{ $master->nama_matakuliah }}</td>
+                                        <td class="text-center align-middle font-weight-bold">{{ $master->sks }}</td>
+                                        <td class="align-middle">
+                                            <input type="text" name="matakuliah[{{ $master->id }}][nilai]" class="form-control form-control-sm text-center text-uppercase font-weight-bold text-dark" placeholder="A / B+ / C" maxlength="2">
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save"></i> Masukkan ke Transkrip</button>
                     </div>
                 </form>
             </div>

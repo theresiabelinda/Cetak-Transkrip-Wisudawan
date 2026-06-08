@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Sarjana;
 use App\Models\Transkrip;
-use App\Models\MatakuliahSarjana; // 1. IMPORT MODEL BARU ANDA DI SINI
+use App\Models\MatakuliahSarjana;
 use Illuminate\Http\Request;
 
 class TranskripController extends Controller
@@ -12,20 +12,18 @@ class TranskripController extends Controller
     public function index(Request $request, $sarjana_id)
     {
         $sarjana = Sarjana::findOrFail($sarjana_id);
-        $keyword = $request->input('search');
-
         $matakuliahs = Transkrip::where('sarjana_id', $sarjana_id)
-            ->when($keyword, function ($query, $keyword) {
-                return $query->where(function ($innerQuery) use ($keyword) {
-                    $innerQuery->where('kode_matakuliah', 'LIKE', "%{$keyword}%")
-                        ->orWhere('nama_matakuliah', 'LIKE', "%{$keyword}%");
-                });
+            ->when($request->search, function($query, $search) {
+                return $query->where('nama_matakuliah', 'like', "%{$search}%")
+                    ->orWhere('kode_matakuliah', 'like', "%{$search}%");
             })
             ->orderBy('kode_matakuliah', 'asc')
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(15);
+
         $master_matakuliah = MatakuliahSarjana::orderBy('kode_matakuliah', 'asc')->get();
-        return view('backend.content.transkrip', compact('sarjana', 'matakuliahs', 'master_matakuliah'));
+        $existing_transkrip = Transkrip::where('sarjana_id', $sarjana_id)->get()->keyBy('kode_matakuliah');
+
+        return view('backend.content.transkrip', compact('sarjana', 'matakuliahs', 'master_matakuliah', 'existing_transkrip'));
     }
 
     public function store(Request $request, $sarjana_id)
@@ -69,5 +67,83 @@ class TranskripController extends Controller
 
         return redirect()->route('sarjana.transkrip.index', $sarjana_id)
             ->with('success', 'Matakuliah berhasil dihapus dari transkrip!');
+    }
+
+    public function storeBatch(Request $request, $id)
+    {
+        $request->validate([
+            'matakuliah' => 'required|array',
+        ], [
+            'matakuliah.required' => 'Anda belum memilih matakuliah apa pun.',
+        ]);
+
+        $konversiBobot = [
+            'A'  => 4.00, 'A-' => 3.70,
+            'B+' => 3.30, 'B'  => 3.00, 'B-' => 2.70,
+            'C+' => 2.30, 'C'  => 2.00, 'C-' => 1.70,
+            'D'  => 1.00, 'E'  => 0.00
+        ];
+
+        $jumlahDisimpan = 0;
+        $jumlahDiupdate = 0;
+        $jumlahDihapus = 0;
+
+        foreach ($request->matakuliah as $masterId => $item) {
+            $master = MatakuliahSarjana::findOrFail($masterId);
+
+            // Cari tahu apakah data transkrip untuk MK ini sudah ada sebelumnya
+            $transkripExist = Transkrip::where('sarjana_id', $id)
+                ->where('kode_matakuliah', $master->kode_matakuliah)
+                ->first();
+
+            if (isset($item['selected']) && !empty($item['nilai'])) {
+                // JIKA DICENTANG DAN ADA NILAINYA
+                $nilaiHuruf = strtoupper($item['nilai']);
+                $bobot = $konversiBobot[$nilaiHuruf] ?? 0.00;
+                $sksBobot = $master->sks * $bobot;
+
+                if ($transkripExist) {
+                    // Jika sudah ada tapi nilai huruf berubah, kita update nilainya
+                    if ($transkripExist->nilai !== $nilaiHuruf) {
+                        $transkripExist->update([
+                            'nilai'     => $nilaiHuruf,
+                            'bobot'     => $bobot,
+                            'sks_bobot' => $sksBobot
+                        ]);
+                        $jumlahDiupdate++;
+                    }
+                } else {
+                    // Jika belum ada, buat data transkrip baru
+                    Transkrip::create([
+                        'sarjana_id'      => $id,
+                        'kode_matakuliah' => $master->kode_matakuliah,
+                        'nama_matakuliah' => $master->nama_matakuliah,
+                        'sks'             => $master->sks,
+                        'nilai'           => $nilaiHuruf,
+                        'bobot'           => $bobot,
+                        'sks_bobot'       => $sksBobot,
+                    ]);
+                    $jumlahDisimpan++;
+                }
+            } else {
+                // JIKA UNCHECKED (ATAU DICENTANG TAPI NILAI DIKOSONGKAN): Hapus dari transkrip
+                if ($transkripExist) {
+                    $transkripExist->delete();
+                    $jumlahDihapus++;
+                }
+            }
+        }
+
+        // Menyusun pesan sukses yang informatif
+        $pesan = [];
+        if ($jumlahDisimpan > 0) $pesan[] = "{$jumlahDisimpan} data baru ditambahkan";
+        if ($jumlahDiupdate > 0) $pesan[] = "{$jumlahDiupdate} nilai diperbarui";
+        if ($jumlahDihapus > 0)  $pesan[] = "{$jumlahDihapus} mata kuliah dihapus";
+
+        if (count($pesan) > 0) {
+            return redirect()->back()->with('success', implode(', ', $pesan) . '!');
+        }
+
+        return redirect()->back()->with('success', 'Tidak ada perubahan data transkrip.');
     }
 }

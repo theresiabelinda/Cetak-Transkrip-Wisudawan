@@ -73,7 +73,7 @@
                                 <td class="align-middle">{{ $item->nim }}</td>
                                 <td class="align-middle">{{ $item->nama }}</td>
                                 <td class="text-center align-middle">
-                                    <div class="d-flex justify-content-center align-items-center flex-wrap" style="gap: 6px;">
+                                    <div class="d-flex justify-content-center align-items-center" style="gap: 6px; white-space: nowrap;">
                                         <button type="button" class="btn btn-secondary btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalDetailSarjana{{ $item->id }}" title="Lihat/Isi Data Kelulusan">
                                             <i class="fas fa-database fa-sm"></i> Data
                                         </button>
@@ -87,7 +87,11 @@
                                         </button>
 
                                         <a href="{{ route('sarjana.cetak', $item->id) }}" target="_blank" class="btn btn-success btn-sm font-weight-bold shadow-sm" title="Cetak Transkrip Nilai">
-                                            <i class="fas fa-print fa-sm"></i> Cetak
+                                            <i class="fas fa-print fa-sm"></i> Cetak Transkrip
+                                        </a>
+
+                                        <a href="{{ route('sarjana.surat', $item->id) }}" target="_blank" class="btn btn-primary btn-sm font-weight-bold shadow-sm" title="Cetak Surat Pernyataan">
+                                            <i class="fas fa-envelope fa-sm"></i> Surat
                                         </a>
 
                                         <form action="{{ route('sarjana.destroy', $item->id) }}" method="POST" class="d-inline-block m-0 form-hapus" data-nama="{{ $item->nama }}">

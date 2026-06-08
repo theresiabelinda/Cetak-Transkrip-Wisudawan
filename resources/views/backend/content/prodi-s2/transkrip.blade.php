@@ -36,6 +36,10 @@
                         </div>
                     </form>
 
+                    <button type="button" class="btn btn-success btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalGenerateMK">
+                        <i class="fas fa-sync fa-sm"></i> Generate
+                    </button>
+
                     <button type="button" class="btn btn-light btn-sm font-weight-bold text-primary shadow-sm" data-toggle="modal" data-target="#modalTambahMK">
                         <i class="fas fa-plus fa-sm"></i> Tambah Matakuliah
                     </button>
@@ -75,7 +79,7 @@
                                 <td class="text-center align-middle">
                                     <div class="d-flex justify-content-center align-items-center flex-wrap" style="gap: 5px;">
 
-                                        <form action="{{ route('magister.transkrip.destroy', [$magister->id, $mk->id]) }}" method="POST" class="d-inline-block m-0 m-0 form-hapus" data-nama="{{ $mk->nama_matakuliah }}">
+                                        <form action="{{ route('magister.transkrip.destroy', [$magister->id, $mk->id]) }}" method="POST" class="d-inline-block m-0 form-hapus" data-nama="{{ $mk->nama_matakuliah }}">
                                             @csrf
                                             @method('DELETE')
                                             <button type="button" class="btn btn-danger btn-sm font-weight-bold shadow-sm btn-hapus">
@@ -170,13 +174,67 @@
         </div>
     </div>
 
+    <div class="modal fade text-dark" id="modalGenerateMK" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modalGenerateMKTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title font-weight-bold" id="modalGenerateMKTitle"><i class="fas fa-sync shadow-sm"></i> Generate Massal Matakuliah Magister</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form action="{{ route('magister.transkrip.store-batch', $magister->id) }}" method="POST">
+                    @csrf
+                    <div class="modal-body" style="max-height: 400px; overflow-y: auto;">
+                        <p class="text-muted small font-italic">* Centang matakuliah yang ingin dimasukkan, lalu ketik nilai hurufnya (A / A- / B+ / dst) di kolom kanan.</p>
+
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered table-striped align-middle" width="100%">
+                                <thead class="thead-dark text-center">
+                                <tr>
+                                    <th width="8%">PILIH</th>
+                                    <th width="20%">KODE MK</th>
+                                    <th>NAMA MATAKULIAH</th>
+                                    <th width="10%">SKS</th>
+                                    <th width="20%">INPUT NILAI</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach($master_matakuliah as $master)
+                                    @php
+                                        $has_mk = $existing_transkrip->has($master->kode_matakuliah);
+                                        $current_transkrip = $has_mk ? $existing_transkrip->get($master->kode_matakuliah) : null;
+                                    @endphp
+                                    <tr>
+                                        <td class="text-center align-middle">
+                                            <input type="checkbox" name="matakuliah[{{ $master->id }}][selected]" value="1" {{ $has_mk ? 'checked' : '' }} style="transform: scale(1.2); cursor:pointer;">
+                                        </td>
+                                        <td class="text-center align-middle font-weight-bold">{{ $master->kode_matakuliah }}</td>
+                                        <td class="align-middle small font-weight-bold">{{ $master->nama_matakuliah }}</td>
+                                        <td class="text-center align-middle font-weight-bold">{{ $master->sks }}</td>
+                                        <td class="align-middle">
+                                            <input type="text" name="matakuliah[{{ $master->id }}][nilai]" class="form-control form-control-sm text-center text-uppercase font-weight-bold text-dark" placeholder="A / B+ / C" maxlength="2" value="{{ $has_mk ? $current_transkrip->nilai : '' }}">
+                                        </td>
+                                    </tr>
+                                @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save"></i> Masukkan ke Transkrip</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
-            // -------------------------------------------------------------
-            // LOGIKA 1: SCRIPT AUTOFILL DROPDOWN MATAKULIAH (BARU)
-            // -------------------------------------------------------------
+            // LOGIKA 1: SCRIPT AUTOFILL DROPDOWN MATAKULIAH
             const selectMatakuliah = document.getElementById('select_matakuliah');
             const inputNama = document.getElementById('nama_matakuliah');
             const inputSks = document.getElementById('sks_matakuliah');
@@ -184,20 +242,15 @@
             if (selectMatakuliah) {
                 selectMatakuliah.addEventListener('change', function () {
                     const selectedOption = this.options[this.selectedIndex];
-
-                    // Membaca data-nama & data-sks dari atribut option html
                     const nama = selectedOption.getAttribute('data-nama');
                     const sks = selectedOption.getAttribute('data-sks');
 
-                    // Set value ke input secara instan
                     inputNama.value = nama;
                     inputSks.value = sks;
                 });
             }
 
-            // -------------------------------------------------------------
             // LOGIKA 2: SWEETALERT KONFIRMASI DELETE
-            // -------------------------------------------------------------
             const tombolHapus = document.querySelectorAll('.btn-hapus');
 
             tombolHapus.forEach(button => {
@@ -222,9 +275,7 @@
                 });
             });
 
-            // -------------------------------------------------------------
             // LOGIKA 3: SWEETALERT POP-UP NOTIFIKASI SUKSES
-            // -------------------------------------------------------------
             @if(session('success'))
             Swal.fire({
                 icon: 'success',
@@ -235,9 +286,7 @@
             });
             @endif
 
-            // -------------------------------------------------------------
-            // LOGIKA 4: SWEETALERT POP-UP NOTIFIKASI ERROR VALIDASI / DUPLIKAT (BARU)
-            // -------------------------------------------------------------
+            // LOGIKA 4: SWEETALERT POP-UP NOTIFIKASI ERROR
             @if($errors->any())
             Swal.fire({
                 icon: 'error',

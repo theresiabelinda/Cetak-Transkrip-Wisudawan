@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Magister;
-use App\Models\Transkrip;
+use App\Models\TranskripMagister;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class MagisterController extends Controller
 {
@@ -83,7 +84,7 @@ class MagisterController extends Controller
             'no_seri_transkrip' => 'required|string|max:100',
             'no_seri_ijazah'    => 'required|string|max:100',
             'tanggal_lulus'     => 'required|date',
-            'judul_skripsi'     => 'required|string',
+            'judul_tesis'     => 'required|string',
         ]);
 
         $magister->update($request->all());
@@ -96,15 +97,15 @@ class MagisterController extends Controller
     {
         $magister = Magister::findOrFail($id);
 
-        $transkrip = Transkrip::where('magister_id', $id)
+        $transkrip_magister = TranskripMagister::where('magister_id', $id)
             ->orderBy('kode_matakuliah', 'asc')
             ->get();
 
-        $total_sks = $transkrip->sum('sks');
-        $total_sks_bobot = $transkrip->sum(function($item) {
+        $total_sks = $transkrip_magister->sum('sks');
+        $total_sks_bobot = $transkrip_magister->sum(function($item) {
             return $item->sks_bobot;
         });
-        $total_bobot = $transkrip->sum(function($item) {
+        $total_bobot = $transkrip_magister->sum(function($item) {
             return $item->bobot;
         });
 
@@ -113,9 +114,9 @@ class MagisterController extends Controller
             ? \Carbon\Carbon::parse($magister->tanggal_lulus)->translatedFormat('d F Y')
             : \Carbon\Carbon::now()->translatedFormat('d F Y');
 
-        $pdf = Pdf::loadView('backend.content.cetak_transkrip2', compact(
+        $pdf = Pdf::loadView('backend.content.prodi-s2.cetak_transkrip2', compact(
             'magister',
-            'transkrip',
+            'transkrip_magister',
             'total_sks',
             'total_bobot',
             'total_sks_bobot',
@@ -124,5 +125,15 @@ class MagisterController extends Controller
         ))->setPaper([0, 0, 612, 936], 'portrait');
 
         return $pdf->stream('Transkrip_' . $magister->nim . '.pdf');
+    }
+
+    public function cetakSurat($id)
+    {
+        $magister = Magister::findOrFail($id);
+        $tanggal_sekarang = Carbon::now()->translatedFormat('d F Y');
+        $pdf = Pdf::loadView('backend.content.prodi-s2.pdf_surats2', compact('magister', 'tanggal_sekarang'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('Surat_Pernyataan_' . $magister->nim . '.pdf');
     }
 }

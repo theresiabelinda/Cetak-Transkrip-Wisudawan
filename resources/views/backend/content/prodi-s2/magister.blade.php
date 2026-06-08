@@ -73,7 +73,7 @@
                                 <td class="align-middle">{{ $item->nim }}</td>
                                 <td class="align-middle">{{ $item->nama }}</td>
                                 <td class="text-center align-middle">
-                                    <div class="d-flex justify-content-center align-items-center flex-wrap" style="gap: 6px;">
+                                    <div class="d-flex justify-content-center align-items-center" style="gap: 6px; white-space: nowrap;">
                                         <button type="button" class="btn btn-secondary btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalDetailMagister{{ $item->id }}" title="Lihat/Isi Data Kelulusan">
                                             <i class="fas fa-database fa-sm"></i> Data
                                         </button>
@@ -87,7 +87,11 @@
                                         </button>
 
                                         <a href="{{ route('magister.cetak', $item->id) }}" target="_blank" class="btn btn-success btn-sm font-weight-bold shadow-sm" title="Cetak Transkrip Nilai">
-                                            <i class="fas fa-print fa-sm"></i> Cetak
+                                            <i class="fas fa-print fa-sm"></i> Cetak Transkrip
+                                        </a>
+
+                                        <a href="{{ route('magister.surat', $item->id) }}" target="_blank" class="btn btn-primary btn-sm font-weight-bold shadow-sm" title="Cetak Surat Pernyataan">
+                                            <i class="fas fa-envelope fa-sm"></i> Surat
                                         </a>
 
                                         <form action="{{ route('magister.destroy', $item->id) }}" method="POST" class="d-inline-block m-0 form-hapus" data-nama="{{ $item->nama }}">
@@ -171,8 +175,8 @@
                             </div>
 
                             <div class="form-group">
-                                <label class="font-weight-bold">Judul Skripsi</label>
-                                <textarea class="form-control text-dark" name="judul_skripsi" rows="3" placeholder="Tuliskan judul skripsi mahasiswa lengkap..." required>{{ old('judul_skripsi', $item->judul_skripsi) }}</textarea>
+                                <label class="font-weight-bold">Judul Tesis</label>
+                                <textarea class="form-control text-dark" name="judul_tesis" rows="3" placeholder="Tuliskan judul tesis mahasiswa lengkap..." required>{{ old('judul_tesis', $item->judul_tesis) }}</textarea>
                             </div>
 
                         </div>

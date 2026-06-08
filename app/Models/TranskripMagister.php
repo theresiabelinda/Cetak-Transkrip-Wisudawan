@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class TranskripMagister extends Model
 {
     use HasFactory;
-    protected $table = 'transkrip';
+    protected $table = 'transkrip_magister';
     protected $fillable = [
         'magister_id',
         'kode_matakuliah',
