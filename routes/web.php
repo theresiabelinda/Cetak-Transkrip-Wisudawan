@@ -29,6 +29,8 @@ Route::prefix('sarjana')->name('sarjana.')->group(function () {
     Route::post('/{id}/transkrip/store-batch', [TranskripController::class, 'storeBatch'])
         ->name('transkrip.store-batch');
 
+    Route::get('/{id}/cetak-sementara', [SarjanaController::class, 'cetakSementara'])->name('cetakSementara');
+
     Route::get('/{sarjana_id}/transkrip', [TranskripController::class, 'index'])->name('transkrip.index');
     Route::post('/{sarjana_id}/transkrip', [TranskripController::class, 'store'])->name('transkrip.store');
     Route::delete('/{sarjana_id}/transkrip/{matakuliah_id}', [TranskripController::class, 'destroy'])->name('transkrip.destroy');

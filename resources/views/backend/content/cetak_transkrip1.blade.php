@@ -41,9 +41,22 @@
             line-height: 1.3;
             width: 100%;
             margin: 0;
-            margin-left: 5.2cm; /* Baseline posisi 8x tab */
+            margin-top: -3px;
+            margin-left: 4.2cm; /* Digeser ke kiri 2 tab (dari 5.2cm berkurang 1cm) */
             display: block;
-            margin-bottom: 1cm; /* Jarak tepat 1cm ke kotak biodata mahasiswa */
+            margin-bottom: 5px; /* Jarak ke tulisan akreditasi prodi */
+        }
+
+        /* Kelas untuk Akreditasi Program Studi */
+        .prodi-box {
+            font-family: "Consolas", Monaco, monospace;
+            font-size: 8.5pt;
+            font-weight: bold;
+            text-align: center; /* Membuat teks rata tengah */
+            width: 100%;
+            display: block;
+            margin-top: 20px;      /* Menurunkan posisi tulisan prodi ke bawah */
+            margin-bottom: 0.5cm;  /* Dipersempit agar jarak ke biodata di bawahnya tetap ideal */
         }
 
         /* PERBAIKAN: Khusus baris institusi ditambah 1 tab ke kanan (~0.5cm) */
@@ -103,11 +116,12 @@
             white-space: nowrap;
         }
 
-        /* Font isi tabel nilai di-maintain agar muat walau matakuliah sangat banyak */
+        /* PERUBAHAN: Ukuran disesuaikan jadi 8.0pt (tidak terlalu besar) dan seluruh kolom otomatis BOLD */
         .table-nilai td {
             border: none;
             padding: 0.5px 4px;
-            font-size: 7.8pt;
+            font-size: 8.0pt;
+            font-weight: bold;
         }
 
         /* Warna pembatas bawah disesuaikan dengan gambar -> #acb9ca */
@@ -170,15 +184,17 @@
 <div class="spacer-kop"></div>
 
 <div class="akreditasi-box">
-    <!-- PERBAIKAN: Dibungkus span khusus agar bergeser 1 tab ekstra ke kanan -->
-    <span class="tab-ekstra">Institusi Terakreditasi BAN-PT No: 615/SK/BAN-PT/Akred/PT/VII/2021</span><br>
+    <span class="tab-ekstra">Institusi Terakreditasi BAN-PT No: 615/SK/BAN-PT/Akred/PT/VII/2021</span>
+</div>
+
+<div class="prodi-box">
     Program Studi Terakreditasi BAN PT No: 3818/SK/BAN-PT/Ak.Ppj/S/IX/2023
 </div>
 
 <div class="wrapper-biodata">
     <table class="table-biodata">
         <tr>
-            <td width="22%">Nomom Induk Mahasiswa</td>
+            <td width="22%">Nomor Induk Mahasiswa</td>
             <td width="2%">:</td>
             <td>{{ $sarjana->nim }}</td>
 
@@ -214,9 +230,7 @@
 
             <td>Tanggal Lulus</td>
             <td>:</td>
-            <td>
-                {{ $sarjana->tanggal_lulus ? \Carbon\Carbon::parse($sarjana->tanggal_lulus)->translatedFormat('d F Y') : '-' }}
-            </td>
+            <td>22 Juni 2026</td>
         </tr>
         <tr>
             <td>NIK</td>
@@ -257,7 +271,7 @@
         </tr>
     @empty
         <tr>
-            <td colspan="7" class="text-center" style="font-style: italic; padding: 10px;">
+            <td colspan="7" class="text-center" style="font-style: italic; padding: 10px; font-weight: normal;">
                 Belum ada data nilai transkrip mata kuliah.
             </td>
         </tr>
@@ -294,7 +308,7 @@
         <td width="60%"></td>
         <td width="40%" class="text-center">
             <div class="ttd-waktu font-bold-ttd">
-                Yogyakarta, {{ $tanggal_format }}
+                Yogyakarta, 1 Agustus 2026
             </div>
             <div class="ttd-nama">
                 Dr. Anon Dwi Saputro, M.Th.

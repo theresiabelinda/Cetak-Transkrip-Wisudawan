@@ -285,7 +285,7 @@
         <td width="65%"></td>
         <td width="35%">
             <div class="ttd-waktu">
-                Yogyakarta, {{ \Carbon\Carbon::parse($tanggal_sekarang ?? now())->translatedFormat('d F Y') }}
+                Yogyakarta, 26 Juni 2026
             </div>
 
             <table class="ttd-materai">

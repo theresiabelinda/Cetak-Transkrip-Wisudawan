@@ -90,6 +90,10 @@
                                             <i class="fas fa-print fa-sm"></i> Cetak Transkrip
                                         </a>
 
+                                        <a href="{{ route('sarjana.cetakSementara', $item->id) }}" target="_blank" class="btn btn-dark btn-sm font-weight-bold shadow-sm" style="background-color: #e67e22; border-color: #d35400;" title="Cetak Transkrip Sementara">
+                                            <i class="fas fa-print fa-sm"></i> Transkrip Sementara
+                                        </a>
+
                                         <a href="{{ route('sarjana.surat', $item->id) }}" target="_blank" class="btn btn-primary btn-sm font-weight-bold shadow-sm" title="Cetak Surat Pernyataan">
                                             <i class="fas fa-envelope fa-sm"></i> Surat
                                         </a>

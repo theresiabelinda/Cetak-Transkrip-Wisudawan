@@ -138,4 +138,37 @@ class SarjanaController extends Controller
 
         return $pdf->stream('Surat_Pernyataan_' . $sarjana->nim . '.pdf');
     }
+
+    public function cetakSementara($id)
+    {
+        $sarjana = Sarjana::findOrFail($id);
+
+        $transkrip = Transkrip::where('sarjana_id', $id)
+            ->orderBy('kode_matakuliah', 'asc')
+            ->get();
+
+        $total_sks = $transkrip->sum('sks');
+        $total_sks_bobot = $transkrip->sum(function($item) {
+            return $item->sks_bobot;
+        });
+        $total_bobot = $transkrip->sum(function($item) {
+            return $item->bobot;
+        });
+
+        $ip_kumulatif = $total_sks > 0 ? ($total_sks_bobot / $total_sks) : 0.00;
+        $tanggal_format = \Carbon\Carbon::now()->translatedFormat('j F Y');
+        // ----------------------
+
+        $pdf = Pdf::loadView('backend.content.pdf-sementara', compact(
+            'sarjana',
+            'transkrip',
+            'total_sks',
+            'total_bobot',
+            'total_sks_bobot',
+            'ip_kumulatif',
+            'tanggal_format'
+        ))->setPaper([0, 0, 612, 936], 'portrait');
+
+        return $pdf->stream('Transkrip_Sementara_' . $sarjana->nim . '.pdf');
+    }
 }
